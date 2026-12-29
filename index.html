@@ -227,7 +227,7 @@ function drawBin(){$("bin").replaceChildren(...(Object.keys(bin).length?Object.k
     delete bin[n];data=data.filter(o=>o.cat!=n);store();saveP();draw();drawBin()}}));return d}):[el("small",{textContent:"ยังไม่มีสินค้าที่ลบ"})]))}
 function order(names){const old={...P};for(const k in P)delete P[k];for(const n of names)P[n]=old[n];saveP();draw()}
 function trashIt(n){if(Object.keys(P).length<2)return popup("⚠ ต้องมีสินค้าอย่างน้อย 1 รายการ");
- bin[n]=P[n];delete P[n];delete pending[n];if(tab==n){tab=Object.keys(P)[0];reset()}saveP();draw();msg("ย้าย "+n+" ไปถังขยะแล้ว")}
+ bin[n]=P[n];delete P[n];delete pending[n];if(tab==n){tab=Object.keys(P)[0];reset()}saveP();draw();msg("")}
 let drag=null,dragged=false;
 const at=(e,s)=>document.elementFromPoint(e.clientX,e.clientY)?.closest(s);
 function move(e){if(!drag||e.pointerId!=drag.id)return;const {b}=drag,T=$("tabs");
@@ -308,4 +308,59 @@ new MutationObserver(()=>{if(q("poptext").textContent.startsWith("⚠"))q("pop")
 document.addEventListener("pointerdown",e=>{const b=e.target.closest("button");if(!b)return;const r=b.getBoundingClientRect(),s=document.createElement("span");s.className="rip";s.style.left=e.clientX-r.left+"px";s.style.top=e.clientY-r.top+"px";b.append(s);setTimeout(()=>s.remove(),500)});
 })();
 </script><style>#cartx{display:none}dialog>.dx{float:right;position:sticky;top:0;z-index:5;width:38px;height:38px;padding:0;margin:-4px -4px 4px 8px;border-radius:50%;background:#d9483b;border-color:#d9483b;color:#fff;font:700 18px/36px system-ui}#pop>.dx{float:none;position:absolute;top:10px;right:10px;margin:0}</style>
-<script>document.querySelectorAll("dialog").forEach(d=>{const x=document.createElement("button");x.type="button";x.className="dx";x.textContent="✕";x.setAttribute("aria-label","ปิดหน้าต่าง");x.onclick=()=>d.close();d.prepend(x)});</script><style>@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--card:#e6f5e8;--bg:#d9efdd;--soft:#d5edda;--field:#fff}}:root[data-theme="light"]{--card:#e6f5e8;--bg:#d9efdd;--soft:#d5edda;--field:#fff}</style></body></html>
+<script>document.querySelectorAll("dialog").forEach(d=>{const x=document.createElement("button");x.type="button";x.className="dx";x.textContent="✕";x.setAttribute("aria-label","ปิดหน้าต่าง");x.onclick=()=>d.close();d.prepend(x)});</script><style>@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--card:#e6f5e8;--bg:#d9efdd;--soft:#d5edda;--field:#fff}}:root[data-theme="light"]{--card:#e6f5e8;--bg:#d9efdd;--soft:#d5edda;--field:#fff}</style><style>
+:root[data-theme="dark"]{--bg:#0a0f2c;--card:#151c43;--ink:#eef2ff;--line:#2a356b;--ac:#2563ff;--hbg:#1c47b8;--field:#0f1536;--fline:#34448a;--soft:#1b2452;--k1:#172a5e;--k2:#0f3a45;--k3:#3d2c2f;--k4:#2b2763;--k5:#3a3428;--k6:#3f2149;color-scheme:dark}
+:root[data-theme="dark"] body{background:var(--bg)}
+:root[data-theme="dark"] h1{background:radial-gradient(circle at 20% 0,#1b4aa8,#17204c 65%);border-bottom:2px solid #3b7bff;box-shadow:0 6px 20px #2563ff44}
+:root[data-theme="dark"] section,:root[data-theme="dark"] dialog{border:1px solid var(--line)}
+:root[data-theme="dark"] section>b,:root[data-theme="dark"] #sum,:root[data-theme="dark"] summary{background:linear-gradient(90deg,#3d63ff 0 56px,var(--line) 56px) bottom/100% 3px no-repeat;border-radius:0;color:#fff}
+:root[data-theme="dark"] th{background:#1d2862;color:#2fd8ff}
+:root[data-theme="dark"] #tabs button{border-color:#2563ff}:root[data-theme="dark"] #tabs button.on{background:#2563ff;box-shadow:0 0 14px #2563ff99}
+:root[data-theme="dark"] #sets,:root[data-theme="dark"] #cartbtn{background:#f8c34a;border-color:#f8c34a;color:#171a35}
+:root[data-theme="dark"] .chip{border-left-color:#2fd8ff}:root[data-theme="dark"] .k2{border-left-color:#00cc8f}:root[data-theme="dark"] .k3{border-left-color:#f98e3c}:root[data-theme="dark"] .k4{border-left-color:#8f84f5}
+h1{position:relative;padding-left:72px!important;padding-right:72px!important}
+h1>#skin{position:absolute;right:10px;top:50%;margin-top:-13px;width:52px;height:26px;padding:0;border:1px solid #fff8;border-radius:99px;background:#ffffff44;transform:none}
+#skin::after{content:"☀️";position:absolute;left:2px;top:1px;width:22px;height:22px;border-radius:50%;background:#fff;font:13px/22px system-ui;transition:left .25s}
+#skin[aria-checked="true"]{background:#2563ff}#skin[aria-checked="true"]::after{content:"🌙";left:27px}#skin .rip{display:none}
+</style>
+<script>(()=>{const h=document.querySelector("h1"),b=document.createElement("button");b.id="skin";b.type="button";b.setAttribute("role","switch");b.setAttribute("aria-label","สลับโทนสว่าง/มืด");b.title="สลับโทนสว่าง/มืด";h.append(b);
+let t="dark";try{t=localStorage.getItem("skin")||t}catch(e){}
+const set=v=>{t=v;document.documentElement.dataset.theme=v;b.setAttribute("aria-checked",v=="dark")};set(t);
+b.onclick=()=>{set(t=="dark"?"light":"dark");try{localStorage.setItem("skin",t)}catch(e){}}})();</script><style>
+main{max-width:860px;padding:16px}h1{font-size:22px;margin:0 0 16px}
+#tabs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}#tabs button{width:100%}
+main>.row{justify-content:flex-end}
+main>section{padding:18px;margin-top:14px}
+main>section>.row{justify-content:flex-end;margin:10px 0}
+.c{display:block;margin:0;padding:14px}.c textarea{width:100%;min-height:84px;line-height:1.6}
+.c>div>.row{display:grid;grid-template-columns:2fr 1fr auto;gap:8px;margin:10px 0}.c select{width:100%;min-width:0}
+.one{grid-template-columns:1fr 2fr;margin:0 0 10px}
+.c small{display:grid;grid-template-columns:1fr 1fr;gap:6px}.c small>div{margin:0}.c small>div:first-child,.c small>.k3{grid-column:1/-1}
+#manual .f{grid-template-columns:1fr 1fr;gap:10px}#manual .f label:nth-child(3),#manual .f label:nth-child(9){grid-column:1/-1}
+#save{display:block;margin:0 0 0 auto;min-width:180px}
+@media(max-width:560px){main{padding:10px}main>section{padding:12px}.c{padding:10px}.c>div>.row{grid-template-columns:1fr 1fr}.c>div>.row>button{grid-column:1/-1;justify-self:end}.one,.c small,#manual .f{grid-template-columns:1fr}}
+</style><style>
+#trash,:root[data-theme] #trash{top:50%;left:50%;bottom:auto;margin:0;width:200px;height:200px;padding:0;border:0;background:none;box-shadow:none;transform:translate(-50%,-50%);opacity:0;font-size:0}
+#trash .rip{display:none}
+#dog{position:fixed;left:50%;top:50%;margin:-90px 0 0 -100px;width:200px;height:180px;pointer-events:none;z-index:16;visibility:hidden;transform:translateX(calc(50vw + 220px));transition:transform .9s linear,visibility 0s .9s}
+#dog.in{visibility:visible;transform:none;transition:transform .9s linear}
+#dog.away{transition:transform 1.2s ease-in,visibility 0s 1.2s}#dog.away svg{transform:scaleX(-1)}
+#dog .sit,#dog .bone,#dog .jaw{display:none}#dog.sat .run{display:none}#dog.sat .sit,#dog.sat .jaw,#dog.fed .bone{display:inline}#dog.fed .jaw{display:none}
+#dog:not(.sat) svg>g{animation:hop .28s ease-in-out infinite alternate}#dog .leg{transform-origin:50% 0;transform-box:fill-box;animation:step .28s ease-in-out infinite alternate}#dog .l1{animation-direction:alternate-reverse}
+#dog.sat .head{animation:nod .8s ease-in-out infinite alternate}#dog .tail{transform-origin:0 100%;transform-box:fill-box;animation:wag .22s ease-in-out infinite alternate}#dog.over .jaw{transform:translateY(4px)}
+@keyframes step{from{transform:rotate(32deg)}to{transform:rotate(-32deg)}}@keyframes hop{to{transform:translateY(-8px)}}@keyframes nod{to{transform:translateY(6px)}}@keyframes wag{from{transform:rotate(-18deg)}to{transform:rotate(22deg)}}
+#doc{position:fixed;left:50%;top:50%;z-index:20;pointer-events:none;text-align:center;font-size:90px;transform:translate(-50%,-50%)}#doc b{display:block;font-size:20px;background:var(--card);color:var(--ink);border:2px solid var(--fline);border-radius:99px;padding:8px 18px;max-width:80vw;overflow-wrap:anywhere}
+</style>
+<div id="dog" aria-hidden="true"><svg viewBox="0 0 200 180" width="200" height="180"><g class="run"><path class="tail" d="M158 98q26-8 24-34" fill="none" stroke="#d99a55" stroke-width="12" stroke-linecap="round"/><rect class="leg l0" x="68" y="112" width="13" height="42" rx="6" fill="#b97b3c"/><rect class="leg l1" x="86" y="112" width="13" height="42" rx="6" fill="#b97b3c"/><rect class="leg l0" x="128" y="112" width="13" height="42" rx="6" fill="#b97b3c"/><rect class="leg l1" x="146" y="112" width="13" height="42" rx="6" fill="#b97b3c"/><ellipse cx="115" cy="106" rx="50" ry="28" fill="#d99a55"/></g><g class="sit"><path class="tail" d="M132 148q36 4 40-30" fill="none" stroke="#d99a55" stroke-width="13" stroke-linecap="round"/><ellipse cx="102" cy="126" rx="34" ry="40" fill="#d99a55"/><ellipse cx="130" cy="150" rx="24" ry="17" fill="#c98a47"/><ellipse cx="84" cy="130" rx="17" ry="28" fill="#f6dfbd"/><rect x="66" y="128" width="14" height="40" rx="7" fill="#d99a55"/><rect x="90" y="128" width="14" height="40" rx="7" fill="#d99a55"/></g><g class="head"><g><circle cx="70" cy="68" r="34" fill="#d99a55"/><ellipse cx="102" cy="62" rx="12" ry="28" transform="rotate(-18 102 62)" fill="#8a5427"/><ellipse cx="38" cy="58" rx="11" ry="25" transform="rotate(22 38 58)" fill="#8a5427"/><ellipse class="jaw" cx="57" cy="99" rx="16" ry="11" fill="#6b2a22"/><ellipse class="jaw" cx="57" cy="106" rx="8" ry="10" fill="#f47c8c"/><ellipse cx="57" cy="83" rx="23" ry="15" fill="#f6dfbd"/><ellipse cx="50" cy="75" rx="8" ry="6" fill="#2b1d14"/><circle cx="58" cy="57" r="5" fill="#2b1d14"/><circle cx="82" cy="57" r="5" fill="#2b1d14"/><circle cx="60" cy="55" r="1.6" fill="#fff"/><circle cx="84" cy="55" r="1.6" fill="#fff"/></g><g class="bone" transform="translate(57 96)" fill="#fffaf0" stroke="#b9a98c" stroke-width="2"><circle cx="-30" cy="-6" r="7"/><circle cx="-30" cy="6" r="7"/><circle cx="30" cy="-6" r="7"/><circle cx="30" cy="6" r="7"/><rect x="-30" y="-6" width="60" height="12"/></g></g></svg></div>
+<script>(()=>{const t=document.getElementById("trash"),d=document.getElementById("dog");let timer,shown=false,feeding=false;
+addEventListener("pointerup",()=>{feeding=t.classList.contains("over")&&document.querySelectorAll("#tabs button").length>1},true);
+const leave=()=>{d.classList.remove("sat","in");d.classList.add("away")};
+new MutationObserver(()=>{const on=t.classList.contains("show");d.classList.toggle("over",t.classList.contains("over"));
+ if(on&&!shown){shown=true;feeding=false;clearTimeout(timer);d.classList.remove("away","fed","sat");d.classList.add("in");timer=setTimeout(()=>d.classList.add("sat"),900)}
+ else if(!on&&shown){shown=false;clearTimeout(timer);if(feeding){d.classList.add("in","sat","fed");timer=setTimeout(leave,700)}else leave()}}).observe(t,{attributes:true,attributeFilter:["class"]});
+document.getElementById("bin").addEventListener("click",e=>{const b=e.target.closest("button.p");if(!b)return;const name=b.parentNode.querySelector("b").textContent.replace(/ \(\d+ รายการ\)$/,"");
+ setTimeout(()=>{document.getElementById("prod").close();document.getElementById("doc")?.remove();
+  const x=document.body.appendChild(Object.assign(document.createElement("div"),{id:"doc",textContent:"📄"}));x.append(Object.assign(document.createElement("b"),{textContent:name}));
+  const at=(dx,dy,r,s)=>`translate(calc(-50% + ${dx}),calc(-50% + ${dy})) rotate(${r}deg) scale(${s})`,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  x.animate(calm?[{opacity:1},{opacity:1,offset:.7},{opacity:0}]:[{transform:at("60vw","0px",540,.6)},{transform:at("20vw","-160px",240,1.1),offset:.15},{transform:at("0px","20px",-12,1.2),offset:.3},{transform:at("0px","-18px",6,1),offset:.38},{transform:at("0px","0px",0,1),offset:.45},{transform:at("0px","0px",0,1),opacity:1,offset:.65},{transform:at("0px","-220px",-8,.9),opacity:0}],{duration:3200,easing:"ease-out",fill:"forwards"}).onfinish=()=>x.remove()},0)},true);
+})();</script></body></html>
