@@ -1,3 +1,4 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
 <!doctype html>
 <html lang="th"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -217,7 +218,7 @@ $("exp").onclick=async()=>{const rows=data.filter(o=>o.cat==tab);if(!rows.length
  const filename=($("fname").value.replace(/\.xlsx$/i,"").replace(/[\\\/:*?"<>|]/g,"").trim()||tab)+".xlsx";
  try{const blob=new Blob([await build(rows,tab)]);
   if(dl)await dl.save({filename,data:blob});else{if(window.claude)throw new Error("no downloads");const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=filename;a.click()}
-  data=data.filter(o=>!rows.includes(o));store();reset();draw();msg("ส่งออกแล้ว และล้างแท็บนี้เรียบร้อย")}catch(err){msg("ยังไม่ได้ดาวน์โหลดไฟล์")}};
+  window.addHist?.(filename,rows);data=data.filter(o=>!rows.includes(o));store();reset();draw();msg("ส่งออกแล้ว และล้างแท็บนี้เรียบร้อย")}catch(err){msg("ยังไม่ได้ดาวน์โหลดไฟล์")}};
 let arm=false;$("clear").onclick=()=>{if(!arm){arm=true;$("clear").textContent="กดอีกครั้งเพื่อลบทั้งแท็บ";setTimeout(()=>{arm=false;$("clear").textContent="ล้างแท็บนี้"},4000);return}arm=false;$("clear").textContent="ล้างแท็บนี้";data=data.filter(o=>o.cat!=tab);store();reset();draw()};
 function drawBin(){$("bin").replaceChildren(...(Object.keys(bin).length?Object.keys(bin).map(n=>{
   const d=el("div",{className:"row binrow"}),num=data.filter(o=>o.cat==n).length;
@@ -363,4 +364,96 @@ document.getElementById("bin").addEventListener("click",e=>{const b=e.target.clo
   const x=document.body.appendChild(Object.assign(document.createElement("div"),{id:"doc",textContent:"📄"}));x.append(Object.assign(document.createElement("b"),{textContent:name}));
   const at=(dx,dy,r,s)=>`translate(calc(-50% + ${dx}),calc(-50% + ${dy})) rotate(${r}deg) scale(${s})`,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
   x.animate(calm?[{opacity:1},{opacity:1,offset:.7},{opacity:0}]:[{transform:at("60vw","0px",540,.6)},{transform:at("20vw","-160px",240,1.1),offset:.15},{transform:at("0px","20px",-12,1.2),offset:.3},{transform:at("0px","-18px",6,1),offset:.38},{transform:at("0px","0px",0,1),offset:.45},{transform:at("0px","0px",0,1),opacity:1,offset:.65},{transform:at("0px","-220px",-8,.9),opacity:0}],{duration:3200,easing:"ease-out",fill:"forwards"}).onfinish=()=>x.remove()},0)},true);
-})();</script></body></html>
+})();</script><style>#hist{margin-top:14px}#hist table{white-space:nowrap}#hist td{vertical-align:middle}#hist .det td{white-space:normal;min-width:120px}#hsum{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}#hsum div{padding:8px 14px;border-radius:10px;border:1px solid var(--fline);background:var(--soft)}#hist button{padding:5px 10px;margin:2px}</style>
+<script>(()=>{
+let H=[],open=null;try{H=JSON.parse(localStorage.getItem("hist-v1"))||[]}catch(e){}
+const sec=el("section",{id:"hist"});sec.innerHTML='<b>📋 History ประวัติงาน</b><div id="hsum"></div><div class="row"><button class="p" id="hxl">ส่งออกประวัติเป็น Excel</button></div><div class="w"><table><thead><tr><th>สถานะ<th>สินค้า<th>ลูกค้า<th>รายการ<th>COD รวม<th>ชื่อแฟ้ม<th>วันเวลาส่งออก<th>จัดการ</tr></thead><tbody id="hb"></tbody></table></div>';
+document.querySelector("main").append(sec);
+const keep=()=>{try{localStorage.setItem("hist-v1",JSON.stringify(H))}catch(e){popup("⚠ บันทึกประวัติไม่สำเร็จ พื้นที่เก็บในเครื่องอาจเต็ม กรุณาเก็บไฟล์ Excel ไว้")}};
+const sum=r=>r.reduce((a,o)=>a+(+o.cod||0),0),ppl=r=>new Set(r.map(o=>o.phone)).size;
+let day="";const onDay=h=>!day||(h.at?new Date(h.at):new Date()).toDateString()==day;
+const all=()=>[...[...new Set(data.map(o=>o.cat))].map(c=>({id:"p"+c,cat:c,rows:data.filter(o=>o.cat==c)})),...H].filter(onDay);
+const save=async(filename,blob)=>{if(dl)return dl.save({filename,data:blob});if(window.claude)throw 0;const a=el("a",{href:URL.createObjectURL(blob),download:filename});a.click()};
+function view(){const L=all(),people={};L.forEach(h=>(people[h.cat]??=[]).push(...h.rows));
+ $("hsum").replaceChildren(el("div",{textContent:"📁 ส่งออกแล้ว "+H.length+" แฟ้ม"}),...Object.entries(people).map(([c,r])=>el("div",{textContent:c+": "+ppl(r)+" คน ("+r.length+" รายการ)"})));
+ $("hb").replaceChildren(...L.flatMap(h=>{const tr=el("tr");
+  for(const v of [h.at?"🟢 ส่งออกแล้ว":"🟡 รอในรถเข็น ยังไม่ส่งออก",h.cat,ppl(h.rows)+" คน",h.rows.length,sum(h.rows).toLocaleString(),h.file||"-",h.at?new Date(h.at).toLocaleString("th-TH"):"-"])tr.insertCell().textContent=v;
+  const c=tr.insertCell(),btn=(t,f)=>c.append(el("button",{textContent:t,onclick:e=>f(e.currentTarget)}));
+  btn(open==h.id?"ซ่อน":"รายละเอียด",()=>{open=open==h.id?null:h.id;view()});
+  if(h.at){btn("⬇ Excel",async()=>{try{await save(h.file,new Blob([await build(h.rows,h.cat)]))}catch(e){msg("ยังไม่ได้ดาวน์โหลดไฟล์")}});
+   btn("ลบ",b=>{if(!b.dataset.arm){b.dataset.arm=1;b.textContent="ยืนยันลบ";return}H=H.filter(x=>x.id!=h.id);keep();view()})}
+  else btn("ไปส่งออก",()=>{if(!(h.cat in P))return popup("⚠ สินค้านี้อยู่ในถังขยะ กรุณากู้คืนก่อน");tab=h.cat;reset();draw();$("cart").showModal()});
+  if(open!=h.id)return[tr];
+  return[tr,...h.rows.map((o,i)=>{const d=el("tr",{className:"det"});for(const v of [i+1,o.name,o.phone,o.addr+" "+o.zip,"COD "+(o.cod||"-"),o.note,(o.kg||"-")+" กก."])d.insertCell().textContent=v;d.insertCell();return d})]}));
+ if(!L.length){const td=el("tr").insertCell();td.colSpan=8;td.textContent="ยังไม่มีประวัติ";$("hb").append(td.parentNode)}}
+window.addHist=(file,rows)=>{H.unshift({id:"h"+Date.now(),at:Date.now(),file,cat:rows[0].cat,rows});keep();view()};
+$("hxl").onclick=async()=>{const L=all();if(!L.length)return msg("ยังไม่มีประวัติ");
+ const st=h=>h.at?"ส่งออกแล้ว":"ยังไม่ส่งออก",when=h=>h.at?new Date(h.at).toLocaleString("th-TH"):"";
+ try{const wb=XLSX.utils.book_new(),add=(n,a)=>XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),n);
+  add("สรุป",[["สถานะ","สินค้า","จำนวนลูกค้า","จำนวนรายการ","COD รวม","ชื่อแฟ้ม","วันเวลาส่งออก"],...L.map(h=>[st(h),h.cat,ppl(h.rows),h.rows.length,sum(h.rows),h.file||"",when(h)])]);
+  add("รายละเอียด",[["สถานะ","สินค้า","ชื่อ","เบอร์","ที่อยู่","รหัสไปรษณีย์","COD","น้ำหนัก","หมายเหตุ","ชื่อแฟ้ม","วันเวลาส่งออก"],...L.flatMap(h=>h.rows.map(o=>[st(h),h.cat,o.name,o.phone,o.addr,o.zip,o.cod,o.kg,o.note,h.file||"",when(h)]))]);
+  await save("ประวัติงาน.xlsx",new Blob([XLSX.write(wb,{type:"array",bookType:"xlsx"})]))}catch(e){msg("ยังไม่ได้ดาวน์โหลดไฟล์")}};
+const dbar=el("div",{id:"hday",className:"row"}),pick=el("input",{type:"date"});pick.setAttribute("aria-label","เลือกวันที่");
+const choose=(d,b)=>{day=d;open=null;[...dbar.querySelectorAll("button")].forEach(x=>x.className=x==b?"p":"");view()};
+for(const[t,ago]of[["ทั้งหมด",null],["วันนี้",0],["เมื่อวาน",1]]){const b=el("button",{type:"button",textContent:t,className:ago===null?"p":"",onclick:()=>{pick.value="";if(ago===null)return choose("",b);const d=new Date();d.setDate(d.getDate()-ago);choose(d.toDateString(),b)}});dbar.append(b)}
+pick.onchange=()=>pick.value?choose(new Date(pick.value+"T00:00").toDateString()):dbar.querySelector("button").onclick();
+dbar.append(pick);$("hsum").before(dbar);
+new MutationObserver(view).observe($("list"),{childList:true});view();
+})();</script><style>
+#cart #cat{display:none}#cart>.row h3{font-size:20px}
+#catbar{display:flex;gap:8px;overflow-x:auto;padding:6px;margin:10px 0;border:1px solid var(--fline);border-radius:16px;background:var(--soft);scrollbar-width:thin}
+#catbar button{flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:8px;background:none;border-color:transparent;font-weight:700;border-radius:12px}
+#catbar button[aria-pressed="true"]{background:linear-gradient(135deg,#2563ff,#14a7c9);color:#fff;box-shadow:0 4px 14px #2563ff66}
+#catbar span{min-width:22px;padding:0 6px;border-radius:99px;background:#d9483b;color:#fff;font:700 12px/22px system-ui}
+#cart #find{flex:1;border-radius:99px;padding:10px 16px}#cart #sum{margin:6px 0}
+#cart #fname{flex:1 1 180px}
+#cart table,#cart tbody{display:block;width:100%}#cart thead{display:none}
+#cart tbody tr{display:grid;grid-template-columns:34px 1fr auto;gap:4px 10px;padding:12px;margin:10px 0;border:1px solid var(--fline);border-left:5px solid #2563ff;border-radius:14px;background:var(--soft);box-shadow:0 4px 12px #0002;animation:up .3s}
+#cart td{display:block;border:0;padding:0;background:none!important}
+#cart td:nth-child(1){grid-row:1/span 3;width:30px;height:30px;border-radius:50%;background:#2563ff!important;color:#fff;font-weight:700;text-align:center;line-height:30px}
+#cart td:nth-child(2){grid-column:2;font-weight:700;font-size:15px}
+#cart td:nth-child(3){grid-column:2/span 2;opacity:.85}
+#cart td:nth-child(4){grid-column:3;grid-row:1;align-self:start;justify-self:end;padding:2px 12px;border-radius:99px;background:#f8c34a!important;color:#1d1600;font-weight:700}
+#cart td:nth-child(4)::before{content:"฿ "}
+#cart td:nth-child(5){grid-column:2/span 2;font-size:13px;padding:6px 10px;border-radius:8px;border:1px dashed var(--fline)}
+#cart td:nth-child(6){grid-column:2/span 2;text-align:right}#cart td:nth-child(6) button{margin-left:8px;padding:6px 16px}
+#cart tbody:empty::after{content:"🛒 ยังไม่มีข้อมูลในรถเข็น";display:block;text-align:center;padding:36px 10px;opacity:.7}
+</style>
+<script>(()=>{const s=$("cat"),bar=el("div",{id:"catbar"});bar.setAttribute("aria-label","เลือกสินค้า");s.closest(".row").before(bar);
+const make=()=>{bar.replaceChildren(...Object.keys(P).map(n=>{const b=el("button",{type:"button",textContent:n,onclick:()=>{s.value=n;s.onchange()}});b.setAttribute("aria-pressed",n==tab);b.append(el("span",{textContent:data.filter(o=>o.cat==n).length}));return b}))};
+new MutationObserver(make).observe(s,{childList:true});make();})();</script><style>
+#hday{gap:8px}#hday input[type=date]{display:none}#calbtn{font-weight:700;border:2px solid var(--fline)}#calbtn.p{border-color:#14a7c9;background:linear-gradient(135deg,#2563ff,#14a7c9)}
+#cal{width:min(360px,94vw);padding:0;overflow:hidden;border:1px solid var(--fline);border-radius:22px;box-shadow:0 24px 60px #0007}#cal[open]{animation:zoom .25s cubic-bezier(.2,1.4,.5,1)}
+.chd{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px;background:linear-gradient(135deg,#2563ff,#14a7c9);color:#fff}.chd b{font-size:18px}
+#cal .chd button{width:40px;height:40px;padding:0;background:#ffffff2e;border-color:transparent;color:#fff;font-size:22px}
+.cgr{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding:12px;text-align:center}.cgr small{font-weight:700;opacity:.7;padding:4px 0}
+#cal .cgr button{aspect-ratio:1;padding:0;min-width:0;border-radius:50%;background:none;border:2px solid transparent}#cal .cgr button.today{border-color:#14a7c9}#cal .cgr button.sel{background:#2563ff;color:#fff;font-weight:700}
+#cal .cgr button.has::after{content:"";position:absolute;left:50%;bottom:4px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#f8a93b}#cal .cgr button:disabled{opacity:.3;transform:none;box-shadow:none}
+.cft{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 14px 14px}.cft small{opacity:.75}.cft small::first-letter{color:#f8a93b}
+</style>
+<script>(()=>{const bar=$("hday"),pick=bar.querySelector("input");
+const M="มกราคม กุมภาพันธ์ มีนาคม เมษายน พฤษภาคม มิถุนายน กรกฎาคม สิงหาคม กันยายน ตุลาคม พฤศจิกายน ธันวาคม".split(" ");
+const iso=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const th=v=>{const d=new Date(v+"T00:00");return d.getDate()+" "+M[d.getMonth()]+" "+(d.getFullYear()+543)};
+const open=el("button",{type:"button",id:"calbtn"}),cal=el("dialog",{id:"cal"});bar.append(open);document.body.append(cal);
+const label=()=>{open.textContent="📅 "+(pick.value?th(pick.value):"เลือกวันที่");open.classList.toggle("p",!!pick.value)};
+let view=new Date();
+const choose=v=>{pick.value=v;pick.onchange();label();cal.close()};
+function draw(){const y=view.getFullYear(),m=view.getMonth(),now=iso(new Date());let H=[];try{H=JSON.parse(localStorage.getItem("hist-v1"))||[]}catch(e){}
+ const has=new Set(H.map(h=>iso(new Date(h.at))));
+ const btn=(t,label,f)=>{const b=el("button",{type:"button",textContent:t,onclick:f});b.setAttribute("aria-label",label);return b};
+ const head=el("div",{className:"chd"});head.append(btn("‹","เดือนก่อน",()=>{view=new Date(y,m-1,1);draw()}),el("b",{textContent:M[m]+" "+(y+543)}),btn("›","เดือนถัดไป",()=>{view=new Date(y,m+1,1);draw()}));
+ const grid=el("div",{className:"cgr"});for(const n of ["อา","จ","อ","พ","พฤ","ศ","ส"])grid.append(el("small",{textContent:n}));
+ for(let i=new Date(y,m,1).getDay();i--;)grid.append(el("span"));
+ for(let d=1;d<=new Date(y,m+1,0).getDate();d++){const v=iso(new Date(y,m,d)),b=btn(d,th(v),()=>choose(v));b.className=[v==now&&"today",v==pick.value&&"sel",has.has(v)&&"has"].filter(Boolean).join(" ");b.disabled=v>now;grid.append(b)}
+ const foot=el("div",{className:"cft"});foot.append(el("small",{textContent:"● วันที่มีการส่งออก"}),btn("วันนี้","เลือกวันนี้",()=>choose(now)),btn("ปิด","ปิดปฏิทิน",()=>cal.close()));
+ cal.replaceChildren(head,grid,foot)}
+open.onclick=()=>{view=pick.value?new Date(pick.value+"T00:00"):new Date();draw();cal.showModal()};
+cal.onclick=e=>{if(e.target==cal)cal.close()};
+bar.addEventListener("click",e=>{if(e.target.closest("button")!=open)label()});label();})();</script><style>#grand{display:block;text-align:center;font-size:13px;opacity:.85;margin:12px 4px}</style>
+<script>(()=>{const f=el("small",{id:"grand"});document.querySelector("main").append(f);
+const show=()=>{const r=[...$("hb").rows].filter(t=>t.cells[0].textContent.startsWith("🟢")),sum=i=>r.reduce((a,t)=>a+(parseFloat(t.cells[i].textContent.replace(/,/g,""))||0),0).toLocaleString();
+f.textContent="สรุปงานที่ส่งออกแล้ว (ตามตาราง): ลูกค้ารวม "+sum(2)+" คน · COD รวม "+sum(4)+" บาท"};
+new MutationObserver(show).observe($("hb"),{childList:true});show();})();</script><style>h1::before{content:"v1.2";position:absolute;left:8px;top:4px;font:400 11px/1 system-ui;color:#b4bac6}</style></body></html>
+
+</body></html>
